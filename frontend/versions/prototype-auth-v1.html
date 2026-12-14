@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3229">
+<title>BookShelf — Logowanie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@9..144,500;9..144,700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#211a10; --muted:#6b5f4a; --line:#e3d9c2; --line-dark:#c9b183;
+    --accent:#1b3229; --gold:#b08d4f; --gold-light:#e6cd96; --plank:#8a5a33;
+    --danger:#9c2b21; --paper:#faf6ea; --card:#fdfaf0;
+    --serif:"Literata","Source Serif 4",Georgia,"Times New Roman",serif;
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--paper)}
+  body{
+    margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.5;
+    display:flex;flex-direction:column;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
+  button:focus-visible,a:focus-visible,input:focus-visible{
+    outline:2px solid var(--plank);outline-offset:2px;border-radius:4px;
+  }
+
+  /* header: same bar as the shelf prototype */
+  header.top{background:#1b3229;border-bottom:3px solid var(--gold)}
+  .top-in{max-width:1200px;margin:0 auto;padding:14px 20px 12px;display:flex;align-items:center;gap:28px}
+  .wordmark{font-family:var(--serif);font-size:1.45rem;font-weight:700;letter-spacing:-.01em;color:var(--gold-light);text-decoration:none}
+
+  main{flex:1;display:grid;place-items:center;padding:36px 16px 56px;width:100%}
+
+  /* library-card style auth card */
+  .auth-card{
+    width:min(460px,100%);background:var(--card);
+    border:1px solid var(--line-dark);border-radius:12px;
+    box-shadow:0 18px 44px rgba(31,27,18,.16),0 3px 10px rgba(31,27,18,.10);
+    padding:26px 28px 24px;
+  }
+  .auth-card h1{font-family:var(--serif);font-size:1.55rem;line-height:1.2;margin:14px 0 0}
+  .auth-sub{color:var(--muted);margin:6px 0 0;font-size:.95rem}
+
+  /* tabs: login / register without reloading the page */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#efe6cd;border:1px solid var(--line);border-radius:9px;padding:4px}
+  .tab{min-height:44px;border-radius:6px;font-weight:600;font-size:.98rem;color:#7a6248;transition:background 140ms var(--ease-out),color 140ms var(--ease-out)}
+  .tab[aria-selected="true"]{background:var(--accent);color:var(--gold-light);box-shadow:0 1px 4px rgba(27,50,41,.3)}
+  .tab:active{transform:scale(.98)}
+
+  .notice{margin:16px 0 0;padding:10px 12px;border-radius:8px;background:#eef3ec;border:1px solid #b9cdb2;color:#2a4632;font-size:.93rem}
+  .notice[hidden]{display:none}
+
+  form{margin-top:18px}
+  .field{margin-top:14px}
+  .field:first-child{margin-top:0}
+  label{display:block;font-weight:600;font-size:.95rem;margin-bottom:6px}
+  .input-wrap{position:relative}
+  input[type="email"],input[type="password"],input[type="text"].auth-pass{
+    width:100%;min-height:48px;font:inherit;font-size:1rem;color:var(--ink);
+    background:#fffdf6;border:1px solid var(--line-dark);border-radius:8px;padding:11px 46px 11px 13px;
+  }
+  input::placeholder{color:#a2947a}
+  input[aria-invalid="true"]{border-color:var(--danger);background:#fffbf8}
+  .eye-btn{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:40px;height:40px;display:grid;place-items:center;color:#8a5a33;border-radius:6px;
+  }
+  .eye-btn:active{transform:translateY(-50%) scale(.94)}
+  .field-hint{color:var(--muted);font-size:.85rem;margin:5px 0 0}
+  .field-error{color:var(--danger);font-size:.88rem;font-weight:600;margin:5px 0 0;min-height:1.2em}
+  .field-error:empty{display:none}
+
+  .btn-primary{
+    width:100%;min-height:50px;margin-top:20px;padding:12px 16px;
+    background:var(--accent);color:var(--gold-light);border:1px solid var(--accent);border-radius:8px;
+    font-weight:700;font-size:1rem;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform 120ms var(--ease-out),background 120ms var(--ease-out),border-color 120ms var(--ease-out);
+  }
+  .btn-primary:active{transform:scale(.98)}
+  @media (hover:hover) and (pointer:fine){
+    .btn-primary:hover{background:#244237;border-color:var(--gold)}
+    .tab:hover{color:#3a2d1a}
+    .tab[aria-selected="true"]:hover{color:var(--gold-light)}
+    .eye-btn:hover{background:#f4eedd}
+  }
+
+  .switch-note{margin:16px 0 0;text-align:center;color:var(--muted);font-size:.93rem}
+  .switch-note button{color:#7a4a22;font-weight:700;border-bottom:2px solid var(--gold-light);padding:2px 2px;min-height:32px}
+  .form-note{margin:14px 0 0;text-align:center;color:#9a8a6d;font-size:.82rem}
+
+  /* success state after login */
+  .success-view{text-align:center;padding-top:8px}
+  .success-view[hidden]{display:none}
+  .avatar{
+    width:64px;height:64px;margin:6px auto 0;border-radius:50%;
+    border:2px solid var(--gold);color:#7a4a22;background:#f6eeda;
+    display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.6rem;
+  }
+  .success-view h2{font-family:var(--serif);font-size:1.35rem;margin:14px 0 0;overflow-wrap:anywhere}
+  .success-view p{color:var(--muted);margin:6px 0 0}
+  .success-link{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:18px;padding:11px 20px;
+    background:var(--accent);color:var(--gold-light);border:1px solid var(--accent);border-radius:8px;
+    font-weight:700;text-decoration:none;width:100%;
+  }
+  .success-link:active{transform:scale(.98)}
+  .logout-btn{margin-top:10px;min-height:44px;color:#7a4a22;font-weight:600;border-bottom:2px solid var(--gold-light);padding:6px 4px}
+
+  @media (max-width:480px){
+    .auth-card{padding:22px 18px 20px}
+    .wordmark{font-size:1.3rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:100ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="wordmark" href="prototype-shelf.html">BookShelf</a>
+  </div>
+</header>
+
+<main>
+  <div class="auth-card" id="auth-card">
+    <div id="form-view">
+      <div class="tabs" role="tablist" aria-label="Logowanie i rejestracja">
+        <button class="tab" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form">Logowanie</button>
+        <button class="tab" type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="auth-form" tabindex="-1">Rejestracja</button>
+      </div>
+
+      <h1 id="form-heading">Witaj ponownie</h1>
+      <p class="auth-sub" id="form-sub">Zaloguj się, żeby wrócić do swojej półki.</p>
+
+      <p class="notice" id="form-notice" hidden></p>
+
+      <form id="auth-form" novalidate>
+        <div class="field">
+          <label for="email-input">E-mail</label>
+          <input type="email" id="email-input" name="email" autocomplete="username" placeholder="twoj@email.pl" inputmode="email">
+          <p class="field-error" id="email-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="password-input">Hasło</label>
+          <div class="input-wrap">
+            <input type="password" id="password-input" name="password" autocomplete="current-password" placeholder="Wpisz hasło">
+            <button class="eye-btn" type="button" data-toggle-pass="password-input" aria-label="Pokaż hasło" aria-pressed="false">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="field-hint" id="password-hint" hidden>Co najmniej 8 znaków.</p>
+          <p class="field-error" id="password-error"></p>
+        </div>
+
+        <div class="field" id="confirm-field" hidden>
+          <label for="confirm-input">Powtórz hasło</label>
+          <div class="input-wrap">
+            <input type="password" id="confirm-input" name="confirm" autocomplete="new-password" placeholder="Wpisz hasło jeszcze raz">
+            <button class="eye-btn" type="button" data-toggle-pass="confirm-input" aria-label="Pokaż hasło" aria-pressed="false">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="field-error" id="confirm-error"></p>
+        </div>
+
+        <button class="btn-primary" type="submit" id="submit-btn">Zaloguj się</button>
+      </form>
+
+      <p class="switch-note" id="switch-note">Nie masz konta? <button type="button" id="switch-link">Załóż konto</button></p>
+      <p class="form-note">Prototyp — dane nie są nigdzie wysyłane.</p>
+    </div>
+
+    <div class="success-view" id="success-view" hidden>
+      <span class="avatar" id="success-avatar" aria-hidden="true">S</span>
+      <h2 id="success-heading">Zalogowano</h2>
+      <p id="success-email"></p>
+      <a class="success-link" href="prototype-shelf.html">Przejdź do mojej półki</a>
+      <br>
+      <button class="logout-btn" type="button" id="logout-btn">Wyloguj</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(sel){ return document.querySelector(sel); };
+
+  var mode = "login"; // "login" | "register"
+  var tabLogin = $("#tab-login"), tabRegister = $("#tab-register");
+  var heading = $("#form-heading"), sub = $("#form-sub");
+  var form = $("#auth-form"), submitBtn = $("#submit-btn");
+  var emailInput = $("#email-input"), passInput = $("#password-input"), confirmInput = $("#confirm-input");
+  var confirmField = $("#confirm-field"), passHint = $("#password-hint");
+  var notice = $("#form-notice"), switchNote = $("#switch-note"), switchLink = $("#switch-link");
+  var formView = $("#form-view"), successView = $("#success-view");
+
+  function setError(input, errorEl, text){
+    errorEl.textContent = text || "";
+    if (text) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    input.setAttribute("aria-describedby", errorEl.id);
+    return !text;
+  }
+  function clearErrors(){
+    setError(emailInput, $("#email-error"), "");
+    setError(passInput, $("#password-error"), "");
+    setError(confirmInput, $("#confirm-error"), "");
+  }
+  function showNotice(text){
+    notice.textContent = text;
+    notice.hidden = false;
+  }
+
+  function setMode(next){
+    mode = next;
+    var isLogin = mode === "login";
+    tabLogin.setAttribute("aria-selected", isLogin ? "true" : "false");
+    tabLogin.tabIndex = isLogin ? 0 : -1;
+    tabRegister.setAttribute("aria-selected", isLogin ? "false" : "true");
+    tabRegister.tabIndex = isLogin ? -1 : 0;
+
+    confirmField.hidden = isLogin;
+    passHint.hidden = isLogin;
+    heading.textContent = isLogin ? "Witaj ponownie" : "Załóż konto";
+    sub.textContent = isLogin
+      ? "Zaloguj się, żeby wrócić do swojej półki."
+      : "Utwórz konto, żeby zacząć swoją biblioteczkę.";
+    submitBtn.textContent = isLogin ? "Zaloguj się" : "Załóż konto";
+    passInput.autocomplete = isLogin ? "current-password" : "new-password";
+    switchNote.innerHTML = isLogin
+      ? 'Nie masz konta? <button type="button" id="switch-link">Załóż konto</button>'
+      : 'Masz już konto? <button type="button" id="switch-link">Zaloguj się</button>';
+    $("#switch-link").addEventListener("click", function(){
+      setMode(isLogin ? "register" : "login");
+    });
+
+    clearErrors();
+    $("#auth-card").scrollIntoView({ block: "nearest" });
+    emailInput.focus({ preventScroll: true });
+  }
+
+  tabLogin.addEventListener("click", function(){ setMode("login"); });
+  tabRegister.addEventListener("click", function(){ setMode("register"); });
+
+  // show / hide each password field
+  document.querySelectorAll("[data-toggle-pass]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.setAttribute("aria-label", show ? "Ukryj hasło" : "Pokaż hasło");
+      input.focus();
+    });
+  });
+
+  function validEmail(v){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  }
+
+  function validate(){
+    var ok = true;
+    var email = emailInput.value.trim();
+    if (!email) ok = setError(emailInput, $("#email-error"), "Podaj adres e-mail.") && ok;
+    else if (!validEmail(email)) ok = setError(emailInput, $("#email-error"), "Podaj poprawny adres e-mail, na przykład twoj@email.pl.") && ok;
+    else setError(emailInput, $("#email-error"), "");
+
+    if (!passInput.value){
+      setError(passInput, $("#password-error"), "Podaj hasło.");
+      ok = false;
+    } else if (mode === "register" && passInput.value.length < 8){
+      setError(passInput, $("#password-error"), "Hasło musi mieć co najmniej 8 znaków.");
+      ok = false;
+    } else {
+      setError(passInput, $("#password-error"), "");
+    }
+
+    if (mode === "register"){
+      if (!confirmInput.value){
+        setError(confirmInput, $("#confirm-error"), "Powtórz hasło.");
+        ok = false;
+      } else if (confirmInput.value !== passInput.value){
+        setError(confirmInput, $("#confirm-error"), "Hasła różnią się od siebie.");
+        ok = false;
+      } else {
+        setError(confirmInput, $("#confirm-error"), "");
+      }
+    }
+    return ok;
+  }
+
+  function focusFirstError(){
+    var bad = form.querySelector('[aria-invalid="true"]');
+    if (bad) bad.focus();
+  }
+
+  function showSuccess(email){
+    var name = email.split("@")[0] || "S";
+    $("#success-avatar").textContent = name.charAt(0).toUpperCase();
+    $("#success-heading").textContent = "Witaj, " + name + "!";
+    $("#success-email").textContent = email;
+    formView.hidden = true;
+    successView.hidden = false;
+    successView.setAttribute("tabindex", "-1");
+    successView.focus({ preventScroll: true });
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    notice.hidden = true;
+    if (!validate()){
+      focusFirstError();
+      return;
+    }
+    var email = emailInput.value.trim();
+    if (mode === "register"){
+      // prototype: go back to login with the e-mail filled in
+      passInput.value = "";
+      confirmInput.value = "";
+      setMode("login");
+      emailInput.value = email;
+      showNotice("Konto utworzone. Zaloguj się teraz tym samym adresem e-mail.");
+      passInput.focus();
+    } else {
+      showSuccess(email);
+    }
+  });
+
+  $("#logout-btn").addEventListener("click", function(){
+    successView.hidden = true;
+    formView.hidden = false;
+    passInput.value = "";
+    confirmInput.value = "";
+    setMode("login");
+  });
+
+  emailInput.focus({ preventScroll: true });
+})();
+</script>
+</body>
+</html>
