@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookStatus {
+  want_to_read
+  reading
+  read
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  shelves      Shelf[]
+}
+
+model Shelf {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  books     Book[]
+
+  @@index([userId])
+}
+
+model Book {
+  id         String     @id @default(uuid())
+  title      String
+  author     String
+  coverUrl   String?
+  pages      Int?
+  progress   Int        @default(0)
+  rating     Int?
+  status     BookStatus @default(want_to_read)
+  finishedAt DateTime?
+  shelfId    String
+  shelf      Shelf      @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+  addedAt    DateTime   @default(now())
+
+  @@index([shelfId])
+}
